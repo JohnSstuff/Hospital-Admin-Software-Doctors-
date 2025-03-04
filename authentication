@@ -1,0 +1,24 @@
+import java.util.Hashmap;
+import java.util.map;
+
+public class authentication{
+    private Map<String, String> users = new HashMap<>();
+    private Map<String, String> messages = new HashMap<>();
+
+    public authentication() {
+        users.put("user", "password");
+        messages.put("user", "Welcome");
+    }
+
+    public String login(String username, String password) {
+        if (users.containsKey(username)&& users.get(username).equals(password)) {
+            return "welcome, " + username + "! " + messages.getOrDefault(username, "");
+         }
+         return "invalid credentials";
+    }
+
+    public static void main(String[] args) {
+        authenication auth = new authenication();
+        System.out.println(auth.login("user", "password"));
+    }
+}
