@@ -1,0 +1,97 @@
+//pe79
+//working out how to link to authorisation code
+
+import javax.swing.*; // Import Swing library for GUI components
+import java.awt.*; // Import AWT for layout management
+import java.awt.event.ActionEvent; // Import event handling for button actions
+import java.awt.event.ActionListener; // Import ActionListener for handling button clicks
+import java.sql.*; // Import SQL package for database connections
+import java.time.LocalDateTime; // Import LocalDateTime for timestamp logging
+
+public class Authorisation {
+    // Database connection details
+    private static final String DB_URL = "jdbc:postgresql://penguin.kent.ac.uk:5432/pe79";
+    private static final String DB_USER = "pe79";
+    private static final String DB_PASSWORD = "//";
+
+    private JFrame frame; // JFrame for the application
+    private JTextField usernameField; // Text field for username input
+    private JPasswordField passwordField; // Password field for password input
+    private JTextArea logArea; // Text area to display logs and messages
+
+    public Authorisation() {
+        frame = new JFrame("Authorisation System"); // Set window title
+        frame.setSize(500, 500); // Set window size
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); // Close operation
+        frame.setLayout(new GridLayout(4, 4)); // Set grid layout
+
+        usernameField = new JTextField(); // Create username text field
+        passwordField = new JPasswordField(); // Create password field
+        JButton loginButton = new JButton("Login"); // Create login button
+        logArea = new JTextArea(); // Create text area for logging
+        logArea.setEditable(false); // Make log area read-only
+
+        // Add components to the frame
+        frame.add(new JLabel("Username:"));
+        frame.add(usernameField);
+        frame.add(new JLabel("Password:"));
+        frame.add(passwordField);
+        frame.add(loginButton);
+        frame.add(new JScrollPane(logArea)); // Add scroll pane for log area
+
+        // Add action listener to login button
+        loginButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                authoriseUser(); // Call method to handle authentication
+            }
+        });
+
+        frame.setVisible(true); // Make frame visible
+    }
+
+    private void authoriseUser() {
+        String username = usernameField.getText(); // Get username input
+        String password = new String(passwordField.getPassword()); // Get password input
+
+        String role = getUserRole(username, password); // Retrieve user role from database
+        if (role != null) {
+            logArea.append("Welcome, " + username + "! Role: " + role + "\n"); // Display welcome message
+            logAccess(username, role); // Log access details
+        } else {
+            logArea.append("Unauthorised access or invalid credentials.\n"); // Display error message
+        }
+    }
+
+    private String getUserRole(String username, String password) {
+        try (Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+             PreparedStatement stmt = conn.prepareStatement("SELECT role FROM users WHERE username = ? AND password = ?")) {
+            stmt.setString(1, username); // Set username in query
+            stmt.setString(2, password); // Set password in query
+            ResultSet rs = stmt.executeQuery(); // Execute query
+            if (rs.next()) {
+                return rs.getString("role"); // Return user role if found
+            }
+        } catch (SQLException ex) {
+            ex.printStackTrace(); // Print SQL exception if occurs
+        }
+        return null; // Return null if credentials are invalid
+    }
+
+    private void logAccess(String username, String role) {
+        try (Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+             PreparedStatement stmt = conn.prepareStatement("INSERT INTO access_logs (username, role, access_time) VALUES (?, ?, ?)")) {
+            stmt.setString(1, username); // Set username in query
+            stmt.setString(2, role); // Set role in query
+            stmt.setTimestamp(3, Timestamp.valueOf(LocalDateTime.now())); // Set timestamp
+            stmt.executeUpdate(); // Execute update
+            logArea.append("Access logged for: " + username + " with role: " + role + "\n"); // Log access
+        } catch (SQLException ex) {
+            ex.printStackTrace(); // Print SQL exception if occurs
+        }
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(Authorisation::new); // Start application in event dispatch thread
+    }
+}
