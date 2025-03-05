@@ -1,21 +1,21 @@
 //pe79
 //working out how to link to authorisation code
 
-import javax.swing.*; // Import Swing library for GUI components
-import java.awt.*; // Import AWT for layout management
-import java.awt.event.ActionEvent; // Import event handling for button actions
-import java.awt.event.ActionListener; // Import ActionListener for handling button clicks
-import java.sql.*; // Import SQL package for database connections
-import java.time.LocalDateTime; // Import LocalDateTime for timestamp logging
+import javax.swing.*; // Importing Swing library for GUI components
+import java.awt.*; // Importing AWT for layout management
+import java.awt.event.ActionEvent; // Importing event handling for button actions
+import java.awt.event.ActionListener; // Importing ActionListener for handling button clicks
+import java.sql.*; // Importing SQL package for database connections
+import java.time.LocalDateTime; // Importing LocalDateTime for timestamp logging
 
 public class Authorisation {
     // Database connection details
     private static final String DB_URL = "jdbc:postgresql://penguin.kent.ac.uk:5432/pe79";
     private static final String DB_USER = "pe79";
-    private static final String DB_PASSWORD = "//";
+    private static final String DB_PASSWORD = "akiece%";
 
     private JFrame frame; // JFrame for the application
-    private JTextField usernameField; // Text field for username input
+    private JTextField usernameInput; // Text field for username input
     private JPasswordField passwordField; // Password field for password input
     private JTextArea logArea; // Text area to display logs and messages
 
@@ -25,7 +25,7 @@ public class Authorisation {
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); // Close operation
         frame.setLayout(new GridLayout(4, 4)); // Set grid layout
 
-        usernameField = new JTextField(); // Create username text field
+        usernameInput = new JTextField(); // Create username text field
         passwordField = new JPasswordField(); // Create password field
         JButton loginButton = new JButton("Login"); // Create login button
         logArea = new JTextArea(); // Create text area for logging
@@ -33,7 +33,7 @@ public class Authorisation {
 
         // Add components to the frame
         frame.add(new JLabel("Username:"));
-        frame.add(usernameField);
+        frame.add(usernameInput);
         frame.add(new JLabel("Password:"));
         frame.add(passwordField);
         frame.add(loginButton);
@@ -43,7 +43,7 @@ public class Authorisation {
         loginButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                authoriseUser(); // Call method to handle authentication
+                authoriseUser(); // Calling method to handle authentication
             }
         });
 
@@ -51,13 +51,13 @@ public class Authorisation {
     }
 
     private void authoriseUser() {
-        String username = usernameField.getText(); // Get username input
+        String username = usernameInput.getText(); // Get username input
         String password = new String(passwordField.getPassword()); // Get password input
 
-        String role = getUserRole(username, password); // Retrieve user role from database
+        String role = getUserRole(username, password); // Retrieves user role from database
         if (role != null) {
             logArea.append("Welcome, " + username + "! Role: " + role + "\n"); // Display welcome message
-            logAccess(username, role); // Log access details
+            loggingAccess(username, role); // Log access details
         } else {
             logArea.append("Unauthorised access or invalid credentials.\n"); // Display error message
         }
@@ -66,9 +66,9 @@ public class Authorisation {
     private String getUserRole(String username, String password) {
         try (Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
              PreparedStatement stmt = conn.prepareStatement("SELECT role FROM users WHERE username = ? AND password = ?")) {
-            stmt.setString(1, username); // Set username in query
-            stmt.setString(2, password); // Set password in query
-            ResultSet rs = stmt.executeQuery(); // Execute query
+            stmt.setString(1, username); // Sets username in query
+            stmt.setString(2, password); // Sets password in query
+            ResultSet rs = stmt.executeQuery(); // Executes query
             if (rs.next()) {
                 return rs.getString("role"); // Return user role if found
             }
@@ -78,7 +78,7 @@ public class Authorisation {
         return null; // Return null if credentials are invalid
     }
 
-    private void logAccess(String username, String role) {
+    private void loggingAccess(String username, String role) {
         try (Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
              PreparedStatement stmt = conn.prepareStatement("INSERT INTO access_logs (username, role, access_time) VALUES (?, ?, ?)")) {
             stmt.setString(1, username); // Set username in query
