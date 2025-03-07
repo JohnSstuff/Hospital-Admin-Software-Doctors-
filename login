@@ -1,3 +1,4 @@
+//Hey Christopher it's a standalone Java application so no html or css JFrame is used as a form of display.
 <!-- auhtor cl686-->
 <!DOCTYPE html>
 <html>
