@@ -1,7 +1,5 @@
-// author cl686
-
-import java.util.Hashmap;
-import java.util.map;
+import java.util.HashMap;
+import java.util.Map;
 
 public class authentication{
     private Map<String, String> users = new HashMap<>();
@@ -15,12 +13,12 @@ public class authentication{
     public String login(String username, String password) {
         if (users.containsKey(username)&& users.get(username).equals(password)) {
             return "welcome, " + username + "! " + messages.getOrDefault(username, "");
-         }
-         return "invalid credentials";
+        }
+        return "invalid credentials";
     }
 
     public static void main(String[] args) {
-        authenication auth = new authenication();
+        authentication auth = new authentication();
         System.out.println(auth.login("user", "password"));
     }
 }
