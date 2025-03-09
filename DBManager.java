@@ -1,5 +1,4 @@
 //Author: Princess Chriscent Eshun pe79
-package demo;
 
 import java.sql.*;
 
