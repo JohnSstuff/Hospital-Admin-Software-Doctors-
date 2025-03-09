@@ -1,7 +1,5 @@
 //Author: Princess Chriscent Eshun pe79
 
-package demo;
-
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
