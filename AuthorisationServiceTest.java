@@ -18,7 +18,7 @@ class AuthorisationServiceTest {
 
     @BeforeEach
     void setUp() {
-        //
+        
         MockitoAnnotations.openMocks(this);
     }
 
