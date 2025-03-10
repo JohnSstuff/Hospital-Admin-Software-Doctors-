@@ -1,0 +1,70 @@
+//an589
+import static org.junit.Assert.assertEquals;
+
+import org.junit.Before;
+import org.junit.Test;
+
+public class AuthenticationTests {
+    Authentication auth;
+    // Authentication
+    @Before
+    public void initAuth() {
+        // authentication class
+        DBManager dbManager = new DBManager(); //cl686
+        auth = new Authentication(dbManager);
+    }
+
+    @Test
+    public void testSuccessfulLogin() {
+        // Test a valid login -
+        String username = "user";
+        String password = "password";
+        String result = auth.login(username, password);
+        assertEquals("welcome, " + username+ "! Welcome", result);
+    }
+
+    @Test
+    public void testInvalidPassword() throws Exception {
+        // Test with an Invalid password
+        String username = "user";
+        String password = "password";
+        String result = auth.login(username, "wrongpassword");
+        assertEquals("invalid credentials", result);
+        throw new Exception("invalid credentials - Enter the correct password");
+
+    }
+
+    @Test
+    public void testInvalidUsername() throws Exception {
+        String username = "user";
+        String password = "password";
+        String result = auth.login("wronguser", password);
+        assertEquals("invalid credentials", result);
+        throw new Exception("invalid credentials - Enter the correct username");
+    }
+
+    @Test
+    public void testInvalidLogin() throws Exception {
+        // Test with an Invalid login
+        String username = "user";
+        String password = "password";
+        String result = auth.login("wronguser", "wrongpassword");
+        assertEquals("invalid credentials", result);
+        throw new Exception("invalid credentials - Enter the correct details");
+
+    }
+
+    @Test
+    public void testEmptyLogin() throws Exception {
+        // Test with an empty username and password
+        String result = auth.login("", "");
+        assertEquals("invalid credentials", result);
+    }
+
+    @Test
+    public void testLogout() {
+        String result = auth.logout();
+        assertEquals("User has logged out.", result, "Logout message is incorrect.");
+    }
+}
+
