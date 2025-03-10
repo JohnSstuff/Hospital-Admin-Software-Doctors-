@@ -1,26 +1,31 @@
 //cl686
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.Optional;
 
-public class authentication{
-    private Map<String, String> users = new HashMap<>();
-    private Map<String, String> messages = new HashMap<>();
+public class Authentication {
+    private final DBManager dbManager;
 
-    public authentication() {
-        users.put("user", "password");
-        messages.put("user", "Welcome");
+    public Authentication(DBManager dbManager) {
+        this.dbManager = dbManager;
     }
 
     public String login(String username, String password) {
-        if (users.containsKey(username)&& users.get(username).equals(password)) {
-            return "welcome, " + username + "! " + messages.getOrDefault(username, "");
-        }
-        return "invalid credentials";
+        return Optional.ofNullable(dbManager.getPassword(username))
+                .filter(pass -> pass.equals(password))
+                .map(pass -> "welcome, " + username + "!")
+                .orElse("invalid credentials");
+    }
+
+    public String logout() {
+        System.out.println("User has logged out.");
+        return "User has logged out.";
     }
 
     public static void main(String[] args) {
-        authentication auth = new authentication();
-        System.out.println(auth.login("user", "password"));
+        DBManager dbManager = new DBManager(); 
+        Authentication auth = new Authentication(dbManager);
+
+        System.out.println(auth.login("User", "password123")); 
+        System.out.println(auth.logout());
     }
 }
