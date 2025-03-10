@@ -24,28 +24,28 @@ class AuthorisationServiceTest {
 
     @Test
     void testAuthorizeUser_Success() {
-        //Arrange
+        //Arrange: Ctreating a test user
         User testUser = new User ("doctor1", "password", "ROLE_DOCTOR");
         when(userRepository.findByUsername("doctor1")).thenReturn(testUser);
 
-    //Act
-        boolean authrorizationResult = AuthorisationService.authorize("doctor1", "ROLE_DOCTOR");
+        //Act: Attempt to authorise the user
+        boolean authrorisationResult = AuthorisationService.authorise("doctor1", "ROLE_DOCTOR");
 
-        //Assert
+        //Assert: verify the result
         assertTrue(authorisationResult, "Doctor should have authorization.");
         verify(userRepository).findByUsername("doctor1")
     }
 
     @Test
-    void testAuthorizeUser_Fail() {
-        //Arrange
+    void testAuthorisedUser_Fail() {
+        //Arrange: simulating user not found
         when(userRepository.findByUsername("doctor1")).thenReturn(null);
 
-        //Act
-        boolean isAuthorized = AuthorisationService.authorize("doctor1",  "ROLE_DOCTOR");
+        //Act: Attempt to authorise a non-existent
+        boolean isAuthorise = AuthorisationService.authorise("doctor1",  "ROLE_DOCTOR");
 
-        //Assert
-        assertFalse(isAuthorized, "User should not be authorized if not found.")
+        //Assert: Expect failure in authorisation 
+        assertFalse(isAuthorise, "User should not be authorized if not found.")
     }
 
 }
