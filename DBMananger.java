@@ -1,6 +1,8 @@
 package demo;
 import java.sql.*;
 import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.List;
 
 //Princess Chriscent Eshun pe79
 public class DBManager {
@@ -124,6 +126,32 @@ public class DBManager {
             e.printStackTrace();
         }
     }
+    //added by js2377. This is to grab the data the patient data from the db to transfer their info to the JTable created in     
+    //PatientsGUI.
+     //method to get the patients information from the database
+    //Will help with the showPatients functionality
+    public List<String[]> getPatients() {
+        List<String[]> patients = new ArrayList<>();
+        String query = "SELECT user_id, date_of_birth, medical_history FROM patients";
+
+        try(PreparedStatement stmt = connection.prepareStatement(query)){
+            ResultSet rs = stmt.executeQuery(query);
+                while(rs.next())
+                {
+                    String[] row = 
+                    {
+                        rs.getString("user_id"),
+                        rs.getString("date_of_birth"),
+                        rs.getString("medical_history")
+                    };
+                    patients.add(row);
+                }
+            } catch (SQLException e){
+                e.printStackTrace();
+            }
+            return patients;
+    }
+
 
     // **NEW**: Log User Access
     public void logAccess(String username, String role) {
