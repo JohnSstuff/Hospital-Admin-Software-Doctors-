@@ -37,7 +37,7 @@ public class AuthenticationTests {
     public void testInvalidUsername() throws Exception {
         String username = "user";
         String password = "password";
-        String result = auth.login("Bo123", password);
+        String result = auth.login("wronguser", password);
         assertEquals("invalid credentials", result);
         throw new Exception("invalid credentials - Enter the correct username");
     }
@@ -47,7 +47,7 @@ public class AuthenticationTests {
         // Test with an Invalid login
         String username = "user";
         String password = "password";
-        String result = auth.login("Bo123", "wrongpassword");
+        String result = auth.login("wronguser", "wrongpassword");
         assertEquals("invalid credentials", result);
         throw new Exception("invalid credentials - Enter the correct details");
 
