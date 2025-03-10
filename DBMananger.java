@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 //Princess Chriscent Eshun pe79
+// John Stone js2377
+//Christopher Lau cl686
 public class DBManager {
     private Connection connection;
     private Statement statement;
