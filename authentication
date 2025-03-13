@@ -1,6 +1,11 @@
-//cl686
+/*
+author: cl686 christopher lau
+login and out function
+ */
 
+import java.sql.*;
 import java.util.Optional;
+import javax.swing.*;
 
 public class Authentication {
     private final DBManager dbManager;
@@ -10,10 +15,17 @@ public class Authentication {
     }
 
     public String login(String username, String password) {
-        return Optional.ofNullable(dbManager.getPassword(username))
+        String result = Optional.ofNullable(dbManager.getPassword(username))
                 .filter(pass -> pass.equals(password))
                 .map(pass -> "welcome, " + username + "!")
                 .orElse("invalid credentials");
+
+        if (result.startsWith("welcome")) {
+            SwingUtilities.invokeLater(() -> new MainGUI());
+        } else {
+            JOptionPane.showMessageDialog(null, "Invalid credentials", "Login Failed", JOptionPane.ERROR_MESSAGE);
+        }
+        return result;
     }
 
     public String logout() {
@@ -22,10 +34,11 @@ public class Authentication {
     }
 
     public static void main(String[] args) {
-        DBManager dbManager = new DBManager(); 
+        DBManager dbManager = new DBManager();
         Authentication auth = new Authentication(dbManager);
 
-        System.out.println(auth.login("User", "password123")); 
-        System.out.println(auth.logout());
+        String username = JOptionPane.showInputDialog("Enter Username:");
+        String password = JOptionPane.showInputDialog("Enter Password:");
+        System.out.println(auth.login(username, password));
     }
 }
