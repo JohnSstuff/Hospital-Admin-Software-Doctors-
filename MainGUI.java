@@ -6,37 +6,69 @@
 * This will also house how patients 
 */
 
-import javax.swing.*; // Import swing for GUI components
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import javax.swing.JButton; // Import swing for GUI components
 import javax.swing.JFrame; //import JFrame to create the main window
-import javax.swing.JPanel; //import JPanel to create panels to hold other components
-import java.awt.*; //Imported the awt toolkit to gain access to gain access to GUI components
-import java.awt.event.ActionEvent; 
-import java.awt.event.ActionListener; // import action events and listeners for button clicks
-import javax.swing.BorderFactory; // importing border factory in order to border the GUI
+import javax.swing.JLabel;
+import javax.swing.JTextField; //import JPanel to create panels to hold other components
 
-public class MainGUI{
+public class MainGUI extends JFrame{
 
-    public void GUI(){
-    //Creating a new JFrame to hold the app
-    JFrame frame = new JFrame();
+    //Initialise components
+    private JFrame frame;
+    private JLabel label; //labeling components
+    private JTextField textField;
+    private JButton button;
 
-    //Setting up a panel in the main GUI
-    JPanel panel = new JPanel();
-    panel.setBorder(BorderFactory.createEmptyBorder(30, 30, 10, 30));
-    panel.setLayout(new GridLayout(0, 1));
 
-    //Adding the panel to the frame
-    frame.add(panel, BorderLayout.CENTER);
-    //Handle a default way of closing the app
-    frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-    //Giving the window a title
-    frame.setTitle("Doctors Interface");
-    frame.pack(); // This is to ensure that any elements in this window are still their preferred size when re-sizing the window
-    frame.setVisible(true); // Make the GUI visible
+    public static void main(String [] args){
+        MainGUI ui = new MainGUI();
+        ui.GUI();
     }
 
-    public static void showGUI(String [] args){
-        new MainGUI();
+    public void GUI(){
+        frame = new JFrame("MainGUI");
+        frame.setSize(800, 600);
+        frame.setLayout(new GridBagLayout());
+
+        //adding in a grid(tidies things up)
+        GridBagConstraints mainConstraint = new GridBagConstraints();
+        mainConstraint.gridx = 0;
+        mainConstraint.gridy = 0;
+
+        label = new JLabel("Welcome to the Main hub!");
+        frame.add(label, mainConstraint);
+
+        mainConstraint.gridy = 1;
+        button = new JButton("Show Patients");
+        frame.add(button, mainConstraint);
+
+        //Now we make the button actually work.
+
+        button.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent openNew){
+                new PatientsGUI().setVisible(true); //Opens the other JFrame after button click
+            }
+        });
+
+        mainConstraint.gridy=2;
+        button = new JButton("Search Bookings");
+        frame.add(button, mainConstraint);
+        
+        //Adding the new button
+        button.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent openBook){
+                new BookingGUI().setVisible(true);
+            }
+        });
+        
+        frame.setVisible(true);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     }
 
 }
