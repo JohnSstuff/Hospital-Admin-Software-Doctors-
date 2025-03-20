@@ -11,6 +11,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
 import java.sql.Date;
+import java.util.Map;
 
 public class DBManager {
     private Connection connection;
@@ -78,7 +79,7 @@ public class DBManager {
         }
         return logins;
     }
-    
+
     // inserts the user to the db
     public void addUser(String username, String password, String role, String fullName, String email, String phone) {
         try {
@@ -354,6 +355,35 @@ public class DBManager {
         }
         return password;
     }
+
+    public List<Map<String, Object>> getDoctorBookings(int doctorId, int month, int year) {
+        List<Map<String, Object>> bookings = new ArrayList<>();
+
+        String query = "SELECT * FROM bookings WHERE doctor_id = ? AND MONTH(appointment_date) = ? AND YEAR(appointment_date) = ?";
+
+        try (PreparedStatement stmt = connection.prepareStatement(query)) {
+            stmt.setInt(1, doctorId);
+            stmt.setInt(2, month);
+            stmt.setInt(3, year);
+
+            ResultSet rs = stmt.executeQuery();
+
+            while (rs.next()) {
+                Map<String, Object> booking = new HashMap<>();
+                booking.put("id", rs.getInt("id"));
+                booking.put("doctor_id", rs.getInt("doctor_id"));
+                booking.put("patient_id", rs.getInt("patient_id"));
+                booking.put("appointment_date", rs.getTimestamp("appointment_date"));
+                booking.put("status", rs.getString("status"));
+                bookings.add(booking);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return bookings;
+    }
+
 
 
 }
