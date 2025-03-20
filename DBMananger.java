@@ -1,29 +1,60 @@
-package demo;
+
 import java.sql.*;
 import java.util.HashMap;
 import java.util.ArrayList;
 import java.util.List;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.sql.Timestamp;
+import java.sql.Date;
 
-//Princess Chriscent Eshun pe79
-// John Stone js2377
-//Christopher Lau cl686
+
+//Princess Chriscent Eshun pe79, Christopher Lau cl686 , John Stone js2377
 public class DBManager {
     private Connection connection;
     private Statement statement;
+
     private ResultSet resultSet;
 
-    // Database Connection Constructor
+    // connects to the db
     public DBManager() {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/pe79", "root", "password");
-            statement = connection.createStatement();
-        } catch (Exception e) {
+            connection = DriverManager.getConnection(
+                    "jdbc:mysql://localhost:3306/clinicdb?useSSL=false&allowPublicKeyRetrieval=true",
+                    "root",
+                    "GundaM988280504!"
+            );
+        } catch (ClassNotFoundException e) {
+            System.out.println("MySQL JDBC Driver not found!");
+            e.printStackTrace();
+        } catch (SQLException e) {
+            System.out.println("Error connecting to the database!");
             e.printStackTrace();
         }
     }
 
-    // Test Database Connection
+    public Connection getConnection() {
+        return connection;
+    }
+
+    public void closeConnection() {
+        try {
+            if (connection != null) {
+                connection.close();
+                System.out.println("Database connection closed.");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+
+    // db connection test
     public void testConnect() {
         try {
             if (connection != null) {
@@ -36,7 +67,7 @@ public class DBManager {
         }
     }
 
-    // Fetch User Logins
+    // fetches the users login details
     public HashMap<Integer, String> getLogins() {
         HashMap<Integer, String> logins = new HashMap<>();
         try {
@@ -50,9 +81,24 @@ public class DBManager {
         return logins;
     }
 
-    // Insert User
+
+
+    // inserts the user to the db
     public void addUser(String username, String password, String role, String fullName, String email, String phone) {
         try {
+            // checks if the username is already in use
+            String checkQuery = "SELECT COUNT(*) FROM users WHERE username = ?";
+            PreparedStatement checkStmt = connection.prepareStatement(checkQuery);
+            checkStmt.setString(1, username);
+            ResultSet rs = checkStmt.executeQuery();
+            rs.next();
+
+            if (rs.getInt(1) > 0) {
+                System.out.println("User already exists: " + username);
+                return;
+            }
+
+            // inserts the user into the db if the username is not being used
             String query = "INSERT INTO users (username, password, role, full_name, email, phone) VALUES (?, ?, ?, ?, ?, ?)";
             PreparedStatement preparedStatement = connection.prepareStatement(query);
             preparedStatement.setString(1, username);
@@ -63,14 +109,29 @@ public class DBManager {
             preparedStatement.setString(6, phone);
             preparedStatement.executeUpdate();
             System.out.println("User added successfully!");
-        } catch (Exception e) {
+
+        } catch (SQLException e) {
             e.printStackTrace();
         }
     }
 
-    // Insert Doctor
+
+    // inserts the doctor into the db
     public void addDoctor(int userId, String specialization, String availability) {
         try {
+            // checks if the doctor already exists
+            String checkQuery = "SELECT COUNT(*) FROM doctors WHERE user_id = ?";
+            PreparedStatement checkStmt = connection.prepareStatement(checkQuery);
+            checkStmt.setInt(1, userId);
+            ResultSet rs = checkStmt.executeQuery();
+            rs.next();
+
+            if (rs.getInt(1) > 0) {
+                System.out.println("Doctor already exists for user_id: " + userId);
+                return;
+            }
+
+            // inserts the doctor if not in use
             String query = "INSERT INTO doctors (user_id, specialization, availability) VALUES (?, ?, ?)";
             PreparedStatement preparedStatement = connection.prepareStatement(query);
             preparedStatement.setInt(1, userId);
@@ -78,14 +139,28 @@ public class DBManager {
             preparedStatement.setString(3, availability);
             preparedStatement.executeUpdate();
             System.out.println("Doctor added successfully!");
-        } catch (Exception e) {
+
+        } catch (SQLException e) {
             e.printStackTrace();
         }
     }
 
-    // Insert Patient
+    // inserts paitient into the db
     public void addPatient(int userId, Date dateOfBirth, String medicalHistory) {
         try {
+            // checks if the paitient is alr in the db
+            String checkQuery = "SELECT COUNT(*) FROM patients WHERE user_id = ?";
+            PreparedStatement checkStmt = connection.prepareStatement(checkQuery);
+            checkStmt.setInt(1, userId);
+            ResultSet rs = checkStmt.executeQuery();
+            rs.next();
+
+            if (rs.getInt(1) > 0) {
+                System.out.println("Patient already exists for user_id: " + userId);
+                return;
+            }
+
+            // if they are not they are insterted into the db
             String query = "INSERT INTO patients (user_id, date_of_birth, medical_history) VALUES (?, ?, ?)";
             PreparedStatement preparedStatement = connection.prepareStatement(query);
             preparedStatement.setInt(1, userId);
@@ -93,14 +168,31 @@ public class DBManager {
             preparedStatement.setString(3, medicalHistory);
             preparedStatement.executeUpdate();
             System.out.println("Patient added successfully!");
-        } catch (Exception e) {
+
+        } catch (SQLException e) {
             e.printStackTrace();
         }
     }
 
-    // Insert Booking (Appointment)
-    public void addBooking(int patientId, int doctorId, Timestamp appointmentDate, String status) {
+
+
+    // inserts bookings
+    public void addBooking(int userId, int doctorId, Timestamp appointmentDate, String status) {
         try {
+            // gets the paitient by using their id
+            String getPatientIdQuery = "SELECT id FROM patients WHERE user_id = ?";
+            PreparedStatement checkStmt = connection.prepareStatement(getPatientIdQuery);
+            checkStmt.setInt(1, userId);
+            ResultSet rs = checkStmt.executeQuery();
+
+            if (!rs.next()) {
+                System.out.println("Cannot add booking: No patient found for user_id " + userId);
+                return;
+            }
+
+            int patientId = rs.getInt("id");
+
+            // inserts booking with the correct id
             String query = "INSERT INTO bookings (patient_id, doctor_id, appointment_date, status) VALUES (?, ?, ?, ?)";
             PreparedStatement preparedStatement = connection.prepareStatement(query);
             preparedStatement.setInt(1, patientId);
@@ -108,11 +200,14 @@ public class DBManager {
             preparedStatement.setTimestamp(3, appointmentDate);
             preparedStatement.setString(4, status);
             preparedStatement.executeUpdate();
-            System.out.println("Booking added successfully!");
-        } catch (Exception e) {
+            System.out.println("Booking added successfully for patient_id: " + patientId);
+
+        } catch (SQLException e) {
             e.printStackTrace();
         }
     }
+
+
 
     // Insert Message
     public void addMessage(int senderId, int receiverId, String message) {
@@ -128,9 +223,9 @@ public class DBManager {
             e.printStackTrace();
         }
     }
-    //added by js2377. This is to grab the data the patient data from the db to transfer their info to the JTable created in     
+    //added by js2377. This is to grab the data the patient data from the db to transfer their info to the JTable created in
     //PatientsGUI.
-     //method to get the patients information from the database
+    //method to get the patients information from the database
     //Will help with the showPatients functionality
     public List<String[]> getPatients() {
         List<String[]> patients = new ArrayList<>();
@@ -138,20 +233,20 @@ public class DBManager {
 
         try(PreparedStatement stmt = connection.prepareStatement(query)){
             ResultSet rs = stmt.executeQuery(query);
-                while(rs.next())
-                {
-                    String[] row = 
-                    {
-                        rs.getString("user_id"),
-                        rs.getString("date_of_birth"),
-                        rs.getString("medical_history")
-                    };
-                    patients.add(row);
-                }
-            } catch (SQLException e){
-                e.printStackTrace();
+            while(rs.next())
+            {
+                String[] row =
+                        {
+                                rs.getString("user_id"),
+                                rs.getString("date_of_birth"),
+                                rs.getString("medical_history")
+                        };
+                patients.add(row);
             }
-            return patients;
+        } catch (SQLException e){
+            e.printStackTrace();
+        }
+        return patients;
     }
 
 
@@ -170,16 +265,6 @@ public class DBManager {
     }
 
     // Close Connection
-    public void closeConnection() {
-        try {
-            if (connection != null) {
-                connection.close();
-                System.out.println("Database connection closed.");
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
 
     // Main method to test DB connection
     public static void main(String[] args) {
@@ -216,5 +301,23 @@ public class DBManager {
         }
         return role;
     }
+
+    //cl86, gets passwords for authentication class
+    public String getPassword(String username) {
+        String password = null;
+        String query = "SELECT password FROM users WHERE username = ?";
+        try (PreparedStatement stmt = connection.prepareStatement(query)) {
+            stmt.setString(1, username);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    password = rs.getString("password");
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return password;
+    }
+
 
 }
