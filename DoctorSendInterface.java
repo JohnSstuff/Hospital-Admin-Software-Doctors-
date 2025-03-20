@@ -1,4 +1,5 @@
 // Princess Chriscent Eshun pe79
+// This class is responsible for displaying the doctor send message interface and sending messages to the admin.
 import java.awt.*;
 import javax.swing.*;
 import java.awt.event.ActionEvent;
