@@ -1,11 +1,12 @@
 /*
-author: cl686 christopher lau
+author: cl686 Christopher Lau
 login and out function
- */
+*/
 
 import java.sql.*;
 import java.util.Optional;
 import javax.swing.*;
+import javax.swing.SwingUtilities;
 
 public class Authentication {
     private final DBManager dbManager;
@@ -22,14 +23,13 @@ public class Authentication {
 
         if (result.startsWith("welcome")) {
             SwingUtilities.invokeLater(() -> {
-                new MainGUI();
+                new MainGUI(dbManager);
             });
         } else {
             JOptionPane.showMessageDialog(null, "Invalid credentials", "Login Failed", JOptionPane.ERROR_MESSAGE);
         }
         return result;
     }
-
 
     public String logout() {
         System.out.println("User has logged out.");
