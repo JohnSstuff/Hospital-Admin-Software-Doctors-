@@ -45,7 +45,7 @@ public class BookingGUI extends JFrame {
         frame.setSize(800, 600);
         frame.setLayout(new GridBagLayout());
 
-       
+
         GridBagConstraints mainConstraint = new GridBagConstraints();
         mainConstraint.gridx = 0;
         mainConstraint.gridy = 0;
@@ -146,7 +146,8 @@ public class BookingGUI extends JFrame {
             return;
         }
 
-        List<Map<String, Object>> bookings = dbManager.getDoctorBookings(doctorId, month, year);
+        int doctorIdInt = Integer.parseInt(doctorId.trim());  // Convert String to int
+        List<Map<String, Object>> bookings = dbManager.getDoctorBookings(doctorIdInt, month, year);
 
         // clears table from previous check
         tableModel.setRowCount(0);
