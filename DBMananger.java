@@ -1,4 +1,4 @@
-
+// Authors: Princess Chriscent Eshun pe79, Christopher Lau cl686 , John Stone js2377
 import java.sql.*;
 import java.util.HashMap;
 import java.util.ArrayList;
@@ -12,8 +12,6 @@ import java.sql.Statement;
 import java.sql.Timestamp;
 import java.sql.Date;
 
-
-//Princess Chriscent Eshun pe79, Christopher Lau cl686 , John Stone js2377
 public class DBManager {
     private Connection connection;
     private Statement statement;
@@ -80,9 +78,7 @@ public class DBManager {
         }
         return logins;
     }
-
-
-
+    
     // inserts the user to the db
     public void addUser(String username, String password, String role, String fullName, String email, String phone) {
         try {
@@ -208,9 +204,8 @@ public class DBManager {
     }
 
 
-
-    // Insert Message
-    public void addMessage(int senderId, int receiverId, String message) {
+    //pe79
+    public boolean addMessage(int senderId, int receiverId, String message) {
         try {
             String query = "INSERT INTO messages (sender_id, receiver_id, message) VALUES (?, ?, ?)";
             PreparedStatement preparedStatement = connection.prepareStatement(query);
@@ -219,10 +214,34 @@ public class DBManager {
             preparedStatement.setString(3, message);
             preparedStatement.executeUpdate();
             System.out.println("Message sent successfully!");
+            return true; // Return success
         } catch (Exception e) {
             e.printStackTrace();
+            return false; // Return failure
         }
     }
+
+    // Method to retrieve messages sent to an admin
+    public List<String> getMessagesForAdmin(int adminId) {
+        List<String> messages = new ArrayList<>();
+        try {
+            String query = "SELECT sender_id, message, timestamp FROM messages WHERE receiver_id = ?";
+            PreparedStatement preparedStatement = connection.prepareStatement(query);
+            preparedStatement.setInt(1, adminId);
+            resultSet = preparedStatement.executeQuery();
+
+            while (resultSet.next()) {
+                int senderId = resultSet.getInt("sender_id");
+                String message = resultSet.getString("message");
+                Timestamp timestamp = resultSet.getTimestamp("timestamp");
+                messages.add("From Doctor " + senderId + " at " + timestamp + ": " + message);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return messages;
+    }
+
     //added by js2377. This is to grab the data the patient data from the db to transfer their info to the JTable created in
     //PatientsGUI.
     //method to get the patients information from the database
@@ -283,15 +302,15 @@ public class DBManager {
 
         dbManager.closeConnection();
     }
-
+    //pe79, gets the role of the user
     public String getUserRole(String username, String password) {
-        String role = "invalid"; // Default response if authentication fails
+        String role = null;
         try {
             String query = "SELECT role FROM users WHERE username = ? AND password = ?";
             PreparedStatement preparedStatement = connection.prepareStatement(query);
             preparedStatement.setString(1, username);
             preparedStatement.setString(2, password);
-            resultSet = preparedStatement.executeQuery();
+            ResultSet resultSet = preparedStatement.executeQuery();
 
             if (resultSet.next()) {
                 role = resultSet.getString("role");
@@ -300,6 +319,23 @@ public class DBManager {
             e.printStackTrace();
         }
         return role;
+    }
+    //pe79, gets the user id by username
+    public int getUserIdByUsername(String username) {
+        int userId = -1; // Default if user not found
+        try {
+            String query = "SELECT id FROM users WHERE username = ?";
+            PreparedStatement preparedStatement = connection.prepareStatement(query);
+            preparedStatement.setString(1, username);
+            ResultSet resultSet = preparedStatement.executeQuery();
+
+            if (resultSet.next()) {
+                userId = resultSet.getInt("id");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return userId;
     }
 
     //cl86, gets passwords for authentication class
