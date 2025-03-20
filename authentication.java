@@ -21,12 +21,15 @@ public class Authentication {
                 .orElse("invalid credentials");
 
         if (result.startsWith("welcome")) {
-            SwingUtilities.invokeLater(() -> new MainGUI());
+            SwingUtilities.invokeLater(() -> {
+                new MainGUI();
+            });
         } else {
             JOptionPane.showMessageDialog(null, "Invalid credentials", "Login Failed", JOptionPane.ERROR_MESSAGE);
         }
         return result;
     }
+
 
     public String logout() {
         System.out.println("User has logged out.");
