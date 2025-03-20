@@ -15,17 +15,17 @@ public class DoctorSendInterface {
     private JTextArea messageInput;
     private JTextArea logArea;
     private DBManager dbManager;
-    private String loggedInUsername; // Store the logged-in doctor's username
+    private String loggedInUsername;
 
-    // Constructor for DoctorSendInterface
-    public DoctorSendInterface(DBManager dbManager, String username) { // Accept DBManager and username from login
+    // Constructor
+    public DoctorSendInterface(DBManager dbManager, String username) {
         this.dbManager = dbManager;
         this.loggedInUsername = username;
 
         // Initialise JFrame
         frame = new JFrame("Doctor Send Message Portal");
         frame.setSize(800, 600);
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);// Ensures the program exits when the window is closed
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLayout(new GridLayout(6, 2));
 
         // Recipient Input
@@ -59,12 +59,11 @@ public class DoctorSendInterface {
     }
 
     // Method to send a message to the admin
-
     public void sendMessage() {
         String recipientUsername = recipientInput.getText().trim();
         String message = messageInput.getText().trim();
 
-        if (recipientUsername.isEmpty() || message.isEmpty()) { // Check if recipient and message are empty
+        if (recipientUsername.isEmpty() || message.isEmpty()) {
             logArea.append("Error: Please enter a recipient and a message.\n");
             return;
         }
@@ -88,16 +87,23 @@ public class DoctorSendInterface {
         // Store the message in the database
         boolean success = dbManager.addMessage(senderId, receiverId, message);
 
-        if (success) { // Check if message was successfully stored
+        if (success) {
             logArea.append("Message successfully sent to " + recipientUsername + ".\n");
         } else {
             logArea.append("Error sending message. Please try again.\n");
         }
     }
 
-    // Method to get the ID of the logged-in doctor
-
+    // Get the ID of the logged-in doctor
     private int getLoggedInDoctorId() {
         return dbManager.getUserIdByUsername(loggedInUsername);
+    }
+
+    // Main method to run the interface
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            DBManager dbManager = new DBManager();
+            new DoctorSendInterface(dbManager, "doctor_username"); // Replace with actual doctor username
+        });
     }
 }
