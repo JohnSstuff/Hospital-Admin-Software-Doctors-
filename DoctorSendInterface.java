@@ -1,0 +1,102 @@
+// Princess Chriscent Eshun pe79
+import java.awt.*;
+import javax.swing.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+//Doctors select an admin/receptionist to send a message to.
+// The system verifies if the recipient exists in the database.
+// The message is stored in the database using DBManager.
+//Admins can later view messages using AdminInterface.
+public class DoctorSendInterface {
+    private JFrame frame;
+    private JTextField recipientInput;
+    private JTextArea messageInput;
+    private JTextArea logArea;
+    private DBManager dbManager;
+    private String loggedInUsername; // Store the logged-in doctor's username
+
+    // Constructor for DoctorSendInterface
+    public DoctorSendInterface(DBManager dbManager, String username) { // Accept DBManager and username from login
+        this.dbManager = dbManager;
+        this.loggedInUsername = username;
+
+        // Initialise JFrame
+        frame = new JFrame("Doctor Send Message Portal");
+        frame.setSize(800, 600);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);// Ensures the program exits when the window is closed
+        frame.setLayout(new GridLayout(6, 2));
+
+        // Recipient Input
+        recipientInput = new JTextField();
+        frame.add(new JLabel("Enter Admin Username: "));
+        frame.add(recipientInput);
+
+        // Message Input
+        messageInput = new JTextArea();
+        frame.add(new JLabel("Enter Message: "));
+        frame.add(new JScrollPane(messageInput));
+
+        // Send Button
+        JButton sendButton = new JButton("Send Message");
+        frame.add(sendButton);
+
+        // Log Area
+        logArea = new JTextArea();
+        logArea.setEditable(false);
+        frame.add(new JScrollPane(logArea));
+
+        // Action Listener for Send Button
+        sendButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                sendMessage();
+            }
+        });
+
+        frame.setVisible(true);
+    }
+
+    // Method to send a message to the admin
+
+    public void sendMessage() {
+        String recipientUsername = recipientInput.getText().trim();
+        String message = messageInput.getText().trim();
+
+        if (recipientUsername.isEmpty() || message.isEmpty()) { // Check if recipient and message are empty
+            logArea.append("Error: Please enter a recipient and a message.\n");
+            return;
+        }
+
+        // Get sender's ID dynamically from the database
+        int senderId = getLoggedInDoctorId();
+
+        if (senderId == -1) {
+            logArea.append("Error: Failed to fetch logged-in doctor's ID.\n");
+            return;
+        }
+
+        // Get recipient ID from the database
+        int receiverId = dbManager.getUserIdByUsername(recipientUsername);
+
+        if (receiverId == -1) {
+            logArea.append("Error: Admin not found. Please enter a valid username.\n");
+            return;
+        }
+
+        // Store the message in the database
+        boolean success = dbManager.addMessage(senderId, receiverId, message);
+
+        if (success) { // Check if message was successfully stored
+            logArea.append("Message successfully sent to " + recipientUsername + ".\n");
+        } else {
+            logArea.append("Error sending message. Please try again.\n");
+        }
+    }
+
+    // Method to get the ID of the logged-in doctor
+
+    private int getLoggedInDoctorId() {
+        return dbManager.getUserIdByUsername(loggedInUsername);
+    }
+}
