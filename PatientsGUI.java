@@ -6,6 +6,7 @@
  */
 //Same imports as the previous GUI (MainGUI)
 import java.awt.BorderLayout;
+import java.awt.GridBagConstraints;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.List;
@@ -20,64 +21,70 @@ import javax.swing.table.DefaultTableModel;
 
 public class PatientsGUI extends JFrame {
 
-    private JFrame frame;
     private JButton button;
     private DBManager dbManager; // Reference to DBManager
     private DefaultTableModel tModel;
     private JScrollPane table;
     private JTable pTable;
+    private JLabel pageLabel;
 
     public static void main(String [] args){
-        PatientsGUI pui = new PatientsGUI();
-        pui.PGUI();
+        DBManager dbManager = new DBManager();
+        new PatientsGUI(dbManager);
     }
 
-    public void PGUI() {
+    
+    public PatientsGUI(DBManager dbManager){
+        this.dbManager = new DBManager();
+        showPatients();
+    }
 
-        //Initialise JFrame
-        frame = new JFrame();
+    public void showPatients(){
         dbManager = new DBManager();
         pTable = new JTable();
 
-        frame.setTitle("Show Patients");
-        frame.setSize(800, 600);
+        setTitle("Show Patients");
+        setSize(800, 600);
         setLayout(new BorderLayout());
 
-        //Table Headers
-        String[] headers = {"id", "user id", "date of birth", "medical history"};
 
+        //adding in a grid to place components for this functionality
+        GridBagConstraints mainConstraint = new GridBagConstraints();
+        mainConstraint.gridx = 0;
+        mainConstraint.gridy = 0;
+
+        String[] headers = {"user id", "date of birth", "medical history"};
         List<String[]> data = dbManager.getPatients();
         String[][] tData = data.toArray(new String[0][]); //convert the list to a String
 
         //Creating JTable with DefaultTableModel
         tModel = new DefaultTableModel(tData, headers);
         pTable = new JTable(tModel);
-        JScrollPane scrollpane = new JScrollPane(table);
+        JScrollPane scrollpane = new JScrollPane(pTable);
         
         //Add new label at the top
-        JLabel pageLabel = new JLabel("Show Patients", SwingConstants.CENTER);
+        pageLabel = new JLabel("Show Patients", SwingConstants.CENTER);
         add(pageLabel, BorderLayout.NORTH);
-        add(scrollpane, BorderLayout.CENTER);
 
         //Adding the table to the frame
-        frame.add(scrollpane, BorderLayout.CENTER);
+        add(scrollpane, BorderLayout.CENTER);
 
         //Back button panel(Takes us back to the main to access other GUI's
         JPanel backPanel = new JPanel();
-        button = new JButton();
+        button = new JButton("Back");
         backPanel.add(button);
-        frame.add(backPanel, BorderLayout.SOUTH);
+        add(backPanel, BorderLayout.SOUTH);
 
         // Button action to open MainGUI (go back to it)
         button.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent openNew) {
-                new MainGUI(dbManager).setVisible(true); //works the same as the previous by making the other GUI visible
+                new MainGUI().setVisible(true); //works the same as the previous by making the other GUI visible
                 dispose(); //Except this time we close the window
             }
         });
 
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setVisible(true);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setVisible(true);
     }
 }
