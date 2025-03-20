@@ -72,7 +72,7 @@ public class PatientsGUI extends JFrame {
         button.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent openNew) {
-                new MainGUI().setVisible(true); //works the same as the previous by making the other GUI visible
+                new MainGUI(dbManager).setVisible(true); //works the same as the previous by making the other GUI visible
                 dispose(); //Except this time we close the window
             }
         });
