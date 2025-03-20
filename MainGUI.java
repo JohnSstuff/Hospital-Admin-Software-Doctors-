@@ -55,10 +55,12 @@ public class MainGUI extends JFrame {
 
         //Now we make the button actually work.
 
+        //Now we make the button actually work.
         button.addActionListener(new ActionListener() {
             @Override
-            public void actionPerformed(ActionEvent openNew) {
-                new PatientsGUI().setVisible(true); //Opens the other JFrame after button click
+            public void actionPerformed(ActionEvent openPat){
+                DBManager dbManager = new DBManager();
+                new PatientsGUI(dbManager).setVisible(true); //Opens the other JFrame after button click
             }
         });
 
