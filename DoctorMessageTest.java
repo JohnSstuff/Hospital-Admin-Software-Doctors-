@@ -26,24 +26,24 @@ public class DoctorMessageTest {
     @Test
     void testSendMessagetoAdmin() {
         //Test sending a message
-     recipientMessage.setText("add message admin");
-     //Set the message to be sent
-     MessageSpace.setText("message sent to admin");
-     //Send message to admin
-     boolean sent = sendMessagetoAdmin(1,2, MessageSpace.getText();
-     assertTrue(sent, "Message has been successfully sent to admin");
+        recipientMessage.setText("add message admin");
+        //Set the message to be sent
+        MessageSpace.setText("message sent to admin");
+        //Send message to admin
+        boolean sent = sendMessagetoAdmin(1,2, MessageSpace.getText());
+        assertTrue(sent, "Message has been successfully sent to admin");
 
     }
 
-//Method to send message to admin
+    //Method to send message to admin
     private boolean sendMessagetoAdmin(int senderID, int recipientID, String message) {
-      try {
-          //Add message to the database
-          dbManager.addMessage(senderID, recipientID, message);
-          return true;
-      } catch (Exception e) { //Catches any exceptions
-          return false;
-      }
+        try {
+            //Add message to the database
+            dbManager.addMessage(senderID, recipientID, message);
+            return true;
+        } catch (Exception e) { //Catches any exceptions
+            return false;
+        }
     }
 
 }
