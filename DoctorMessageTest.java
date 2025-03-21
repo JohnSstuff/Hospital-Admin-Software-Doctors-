@@ -101,7 +101,7 @@ public class DoctorMessageTest {
         assertTrue(messages.get(0).contains("Urgent: Need assistance."), "Retrieved message should match the sent message.");
     }
 
-    // Method to Send a Message to Admin (Simulating GUI)
+    // Method to Send a Message to Admin Simulating GUI
     private boolean sendMessageToAdmin(int senderID, int recipientID, String message) {
         if (recipientID == -1 || message.trim().isEmpty()) {
             return false; // Fail if recipient is invalid or message is empty
