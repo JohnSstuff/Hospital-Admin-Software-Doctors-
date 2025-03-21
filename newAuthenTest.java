@@ -1,7 +1,19 @@
+// Astrid Ngodji an589
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import static org.junit.Assert.*;
+
+//CREATE DATABASE test_auth_db;
+//USE test_auth_db;
+//
+//CREATE TABLE users (
+//    id INT PRIMARY KEY AUTO_INCREMENT,
+//    username VARCHAR(50) UNIQUE NOT NULL,
+//    password VARCHAR(255) NOT NULL
+//);
+//
+//INSERT INTO users (username, password) VALUES ('testUser', 'testPass');
 
 public class AuthenticationTest {
     private Authentication authentication;  // Ensure correct spelling
