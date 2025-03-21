@@ -1,26 +1,16 @@
 /*
- * @author js2377
- * Main GUI for the doctor interface
- * Good Template for any future GUI's
- * This is so we can have a clear layout for different functions for the doctor interface functionality
- * This will also house how patients
+ * @author js2377 & cl686
+ * BookingGUI for the Doctors interface
+ * Handles bookings by date, month and year
+ * This will house the patients assigned to the relevant doctor
  */
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JLabel; // Import swing for GUI components
-import javax.swing.JPanel; //import JFrame to create the main window
-import javax.swing.JTable;
-import javax.swing.JTextField;
-import javax.swing.table.DefaultTableModel;
-//cl686 imports for the month and year part of code
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.List;
 import java.util.Map;
 import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
 
 
 
@@ -40,6 +30,7 @@ public class BookingGUI extends JFrame {
         DBManager dbManager = new DBManager();
         new BookingGUI(dbManager);
     }
+    
     public void BGUI() {
         frame = new JFrame("Bookings");
         frame.setSize(800, 600);
@@ -62,9 +53,11 @@ public class BookingGUI extends JFrame {
     }
 
     // cl686 added the features so that the doctor is able to select bookings by month and year
+    //js2377 added selection by date so the doctor could select the date the booking falls on
     private DBManager dbManager;
     private JComboBox<String> monthDropdown;
     private JComboBox<Integer> yearDropdown;
+    private JComboBox<Integer> dateDropdown;
     private JButton searchButton;
     private JTable bookingsTable;
     private DefaultTableModel tableModel;
@@ -75,6 +68,7 @@ public class BookingGUI extends JFrame {
     }
 
     private void initializeGUI() {
+
         setTitle("Doctor's Bookings");
         setSize(800, 600);
         setLayout(new GridBagLayout());
@@ -85,22 +79,35 @@ public class BookingGUI extends JFrame {
         constraints.gridx = 0;
         constraints.gridy = 0;
         constraints.gridwidth = 2;
-        add(new JLabel("View Bookings by Month & Year"), constraints);
+        add(new JLabel("View Bookings by Date, Month & Year"), constraints);
 
-        // drop down menu for the month selection
+        //Drop down menu for selecting the date
+        constraints.gridx = 0;
         constraints.gridy = 1;
         constraints.gridwidth = 1;
-        add(new JLabel("Select Month:"), constraints);
+        add(new JLabel("Select Date:"), constraints);
         constraints.gridx = 1;
+        constraints.gridy = 1;
+        dateDropdown = new JComboBox<>();
+        add(dateDropdown, constraints);
+
+        // drop down menu for the month selection
+        constraints.gridx = 0;
+        constraints.gridy = 2;
+        constraints.gridwidth = 1;
+        add(new JLabel("Select Month: "), constraints);
+        constraints.gridx = 1;
+        constraints.gridy = 2;
         String[] months = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
         monthDropdown = new JComboBox<>(months);
         add(monthDropdown, constraints);
 
         // drop down menu for the year selection
         constraints.gridx = 0;
-        constraints.gridy = 2;
+        constraints.gridy = 3;
         add(new JLabel("Select Year:"), constraints);
         constraints.gridx = 1;
+        constraints.gridy = 3;
         yearDropdown = new JComboBox<>();
         for (int i = 2020; i <= 2030; i++) {  // lets u check the years 2020 to 2030
             yearDropdown.addItem(i);
@@ -109,14 +116,14 @@ public class BookingGUI extends JFrame {
 
         // search button
         constraints.gridx = 0;
-        constraints.gridy = 3;
+        constraints.gridy = 4;
         constraints.gridwidth = 2;
         searchButton = new JButton("Search Bookings");
         add(searchButton, constraints);
 
         // table that displays the bookings
         constraints.gridx = 0;
-        constraints.gridy = 4;
+        constraints.gridy = 5;
         constraints.gridwidth = 2;
         tableModel = new DefaultTableModel(new String[]{"ID", "Doctor ID", "Patient ID", "Date", "Status"}, 0);
         bookingsTable = new JTable(tableModel);
@@ -132,13 +139,42 @@ public class BookingGUI extends JFrame {
             }
         });
 
+        //populate the date dropdown as the month and year selected changes
+        monthDropdown.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e){
+                populateDate();
+            }
+        });
+
+         yearDropdown.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e){
+                populateDate();
+            }
+        });
+
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setVisible(true);
+    }
+
+    private void populateDate(){
+        dateDropdown.removeAllItems(); 
+        int selMonth = monthDropdown.getSelectedIndex() + 1;
+        int selYear = (int) yearDropdown.getSelectedItem();
+        //getting days in selected month and year (important ESPECIALLY for february as the dates in that month are shorter and change on leap years)
+        int daysInMonth = java.time.YearMonth.of(selYear, selMonth).lengthOfMonth();
+        //increment days in month by selected month & year
+
+        for(int day = 1; day <= daysInMonth; day++){
+            dateDropdown.addItem(day);
+        }
     }
 
     private void searchBookings() {
         int month = monthDropdown.getSelectedIndex() + 1;
         int year = (int) yearDropdown.getSelectedItem();
+        int date = java.time.YearMonth.of(year, month).lengthOfMonth();
         String doctorId = JOptionPane.showInputDialog(this, "Enter Doctor ID:");
 
         if (doctorId == null || doctorId.trim().isEmpty()) {
