@@ -17,6 +17,14 @@ public class DoctorSendInterface {
     private DBManager dbManager;
     private String loggedInUsername;
 
+     // Main method to run the interface
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            DBManager dbManager = new DBManager();
+            new DoctorSendInterface(dbManager, "doctor_username"); // Replace with actual doctor username
+        });
+    }
+
     // Constructor
     public DoctorSendInterface(DBManager dbManager, String username) {
         this.dbManager = dbManager;
@@ -96,14 +104,18 @@ public class DoctorSendInterface {
 
     // Get the ID of the logged-in doctor
     private int getLoggedInDoctorId() {
-        return dbManager.getUserIdByUsername(loggedInUsername);
-    }
+     int userId = dbManager.getUserIdByUsername(loggedInUsername);
+        if (userId == -1) {
+            System.out.println("Error: Doctor not found." + loggedInUsername);
+            return -1;
+        }
+        // Get the doctor ID using the user ID
+        int doctorId = dbManager.getDoctorIdByUserId(userId);
+        if (doctorId == -1) {
+            System.out.println("Error: Doctor ID not found." + userId);
+            return -1;
+        }
+        return doctorId;
 
-    // Main method to run the interface
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            DBManager dbManager = new DBManager();
-            new DoctorSendInterface(dbManager, "doctor_username"); // Replace with actual doctor username
-        });
     }
 }
