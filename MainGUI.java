@@ -32,7 +32,7 @@ public class MainGUI extends JFrame {
 
 
     public static void main(String[] args) {
-        DBManager dbManager = new DBManager(); // ✅ Ensures DBManager is properly created
+        DBManager dbManager = new DBManager(); // Ensures DBManager is properly created
         SwingUtilities.invokeLater(() -> new MainGUI(dbManager));
     }
 
