@@ -18,6 +18,31 @@ public class BookingTests {
         random = new Random();
     }
 
+    // js2377
+    private int getRandomDay() {
+        int daysInMonth;
+
+        // For February
+        // Number of days fluctuates between 28 & 29 (29 if its a leap year)
+        if(month == 2){
+            // Number of days fluctuates between 28 & 29 (29 if its a leap year)
+            // Creates a LocalDate object representing the 1st day of the given year and month
+            daysInMonth = (LocalDate.of(year, month, 1).isLeapYear()) ? 29 : 28;
+        }
+        // For other months with only 30 days 
+        else if(month == 4 || month == 6 || month == 9 || month == 11){
+            daysInMonth = 30;
+        } 
+        else{
+            //Rest of the months have 31 days
+            daysInMonth = 31;
+        }
+
+        //get random day within the valid range
+        return random nextInt(daysInMonth) + 1;
+        
+    }
+
     private int getRandomMonth() {
         return random.nextInt(12) + 1; // gets a month
     }
@@ -29,6 +54,8 @@ public class BookingTests {
 
     @Test
     public void testViewBookingsForAnyDate() {
+
+        int day = getRandomDay();
         int month = getRandomMonth();
         int year = getRandomYear();
         String doctorId = "DOC123";
@@ -39,6 +66,7 @@ public class BookingTests {
 
     @Test
     public void testViewBookingsForInvalidMonth() {
+        int day = getRandomDay();
         int month = 13; // does a check for any invalid inputs (months)
         int year = getRandomYear();
         String doctorId = "DOC123";
@@ -50,6 +78,7 @@ public class BookingTests {
 
     @Test
     public void testViewBookingsForNonExistentDoctor() {
+        int day = getRandomDay();
         int month = getRandomMonth();
         int year = getRandomYear();
         String doctorId = "INVALID_DOC";
