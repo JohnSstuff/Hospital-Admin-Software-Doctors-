@@ -19,7 +19,7 @@ public class BookingManager {
             return bookings; // returns bookings and will show nothing for invalid months
         }
 
-        String query = "SELECT * FROM bookings WHERE doctor_id = ? AND MONTH(appointment_date) = ? AND YEAR(appointment_date) = ?";
+        String query = "SELECT * FROM bookings WHERE doctor_id = ? AND DAY(appointment_date) AND MONTH(appointment_date) = ? AND YEAR(appointment_date) = ?";
 
 
         try (Connection conn = dbManager.getConnection();
