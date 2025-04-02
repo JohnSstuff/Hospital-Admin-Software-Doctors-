@@ -1,0 +1,5 @@
+//cl686
+
+ TABLE bookings 
+ADD COLUMN visit_details TEXT,
+ADD COLUMN prescription TEXT;
