@@ -113,7 +113,7 @@ public class DBManager {
     }
 
 
-    // inserts the doctor into the db
+    // inserts the doctor into the db (cl686)
     public void addDoctor(int userId, String specialization, String availability) {
         try {
             // checks if the doctor already exists
@@ -128,7 +128,7 @@ public class DBManager {
                 return;
             }
 
-            // inserts the doctor if not in use
+            // inserts the doctor if not in use (cl686)
             String query = "INSERT INTO doctors (user_id, specialization, availability) VALUES (?, ?, ?)";
             PreparedStatement preparedStatement = connection.prepareStatement(query);
             preparedStatement.setInt(1, userId);
@@ -142,7 +142,7 @@ public class DBManager {
         }
     }
 
-    // inserts paitient into the db
+    // inserts paitient into the db (cl686)
     public void addPatient(int userId, Date dateOfBirth, String medicalHistory) {
         try {
             // checks if the paitient is alr in the db
@@ -157,7 +157,7 @@ public class DBManager {
                 return;
             }
 
-            // if they are not they are insterted into the db
+            // if they are not they are insterted into the db (cl686)
             String query = "INSERT INTO patients (user_id, date_of_birth, medical_history) VALUES (?, ?, ?)";
             PreparedStatement preparedStatement = connection.prepareStatement(query);
             preparedStatement.setInt(1, userId);
@@ -173,7 +173,7 @@ public class DBManager {
 
 
 
-    // inserts bookings
+    // inserts bookings (cl686)
     public void addBooking(int userId, int doctorId, Timestamp appointmentDate, String status) {
         try {
             // gets the paitient by using their id
@@ -189,7 +189,7 @@ public class DBManager {
 
             int patientId = rs.getInt("id");
 
-            // inserts booking with the correct id
+            // inserts booking with the correct id (cl686)
             String query = "INSERT INTO bookings (patient_id, doctor_id, appointment_date, status) VALUES (?, ?, ?, ?)";
             PreparedStatement preparedStatement = connection.prepareStatement(query);
             preparedStatement.setInt(1, patientId);
