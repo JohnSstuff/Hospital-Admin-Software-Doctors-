@@ -1,8 +1,13 @@
-//cl686
+/*
+* @author js2377 & cl686
+* created a database to store doctor and patient info.
+*/
+
+CREATE DATABASE doctors_database;
 
 -- Table for Users (Doctors, Patients, Admins)
 CREATE TABLE users (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(50) UNIQUE NOT NULL,
     password VARCHAR(255) NOT NULL,
     role ENUM('doctor', 'patient', 'admin') NOT NULL,
@@ -13,25 +18,34 @@ CREATE TABLE users (
 
 -- Table for Doctors
 CREATE TABLE doctors (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+    doctor_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT UNIQUE NOT NULL,
+    first_name VARCHAR(255) NOT NULL,
+    surname VARCHAR(255) NOT NULL,
+    phone_no INT NOT NULL,
+    email_address VARCHAR(255) NOT NULL,
     specialization VARCHAR(100) NOT NULL,
-    availability TEXT,
+    availability CHAR(10) CHECK (availability IN('available', 'busy', 'absent')) NOT NULL,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
 -- Table for Patients
 CREATE TABLE patients (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT UNIQUE NOT NULL,
+    first_name VARCHAR(255) NOT NULL,
+    surname VARCHAR(255) NOT NULL,
+    phone_no INT NOT NULL,
+    email_address VARCHAR(255) NOT NULL,
     date_of_birth DATE NOT NULL,
     medical_history TEXT,
+    prescriptions TEXT,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
 -- Table for Bookings (Appointments)
 CREATE TABLE bookings (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+    booking_id INT AUTO_INCREMENT PRIMARY KEY,
     patient_id INT NOT NULL,
     doctor_id INT NOT NULL,
     appointment_date DATETIME NOT NULL,
@@ -42,7 +56,7 @@ CREATE TABLE bookings (
 
 -- Table for Messages (Between Users)
 CREATE TABLE messages (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+    message_id INT AUTO_INCREMENT PRIMARY KEY,
     sender_id INT NOT NULL,
     receiver_id INT NOT NULL,
     message TEXT NOT NULL,
