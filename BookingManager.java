@@ -21,7 +21,7 @@ public class BookingManager {
             return bookings; // returns bookings and will show nothing for invalid months
         }
 
-        String query = "SELECT * FROM bookings WHERE doctor_id = ? AND DAY(appointment_date) AND MONTH(appointment_date) = ? AND YEAR(appointment_date) = ?";
+        String query = "SELECT * FROM bookings WHERE doctor_id = ? AND MONTH(appointment_date) = ? AND YEAR(appointment_date) = ?";
 
 
         try (Connection conn = dbManager.getConnection();
@@ -47,4 +47,29 @@ public class BookingManager {
 
         return bookings;
     }
+    public void updateVisitDetailsAndPrescription(int bookingId, String visitDetails, String prescription) {
+        String query = "UPDATE bookings SET visit_details = ?, prescription = ? WHERE id = ?";
+
+        try (Connection conn = dbManager.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(query)) {
+
+            stmt.setString(1, visitDetails);
+            stmt.setString(2, prescription);
+            stmt.setInt(3, bookingId);
+
+            int rowsUpdated = stmt.executeUpdate();
+
+            if (rowsUpdated > 0) {
+                System.out.println(" Booking updated with visit details and prescription.");
+
+                // you should be able to send a message
+                // should also be able to call dbmanager.
+            } else {
+                System.out.println("No booking found with the provided ID.");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
 }
