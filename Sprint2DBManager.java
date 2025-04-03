@@ -65,7 +65,7 @@ public class DBManager {
         }
     }
 
-    // fetches the users login details
+    // fetches the users login details cl686
     public HashMap<Integer, String> getLogins() {
         HashMap<Integer, String> logins = new HashMap<>();
         try {
@@ -79,7 +79,7 @@ public class DBManager {
         return logins;
     }
 
-    // inserts the user to the db
+    // inserts the user to the db cl686
     public void addUser(String username, String password, String role, String fullName, String email, String phone) {
         try {
             // checks if the username is already in use
@@ -94,7 +94,7 @@ public class DBManager {
                 return;
             }
 
-            // inserts the user into the db if the username is not being used
+            // inserts the user into the db if the username is not being used cl686
             String query = "INSERT INTO users (username, password, role, full_name, email, phone) VALUES (?, ?, ?, ?, ?, ?)";
             PreparedStatement preparedStatement = connection.prepareStatement(query);
             preparedStatement.setString(1, username);
@@ -112,10 +112,10 @@ public class DBManager {
     }
 
 
-    // inserts the doctor into the db
+    // inserts the doctor into the db cl686
     public void addDoctor(int userId, String specialization, String availability) {
         try {
-            // checks if the doctor already exists
+            // checks if the doctor already exists cl686
             String checkQuery = "SELECT COUNT(*) FROM doctors WHERE user_id = ?";
             PreparedStatement checkStmt = connection.prepareStatement(checkQuery);
             checkStmt.setInt(1, userId);
@@ -127,7 +127,7 @@ public class DBManager {
                 return;
             }
 
-            // inserts the doctor if not in use
+            // inserts the doctor if not in use cl686
             String query = "INSERT INTO doctors (user_id, specialization, availability) VALUES (?, ?, ?)";
             PreparedStatement preparedStatement = connection.prepareStatement(query);
             preparedStatement.setInt(1, userId);
@@ -141,7 +141,7 @@ public class DBManager {
         }
     }
 
-    // inserts paitient into the db
+    // inserts paitient into the db cl686
     public void addPatient(int userId, Date dateOfBirth, String medicalHistory) {
         try {
             // checks if the paitient is alr in the db
@@ -156,7 +156,7 @@ public class DBManager {
                 return;
             }
 
-            // if they are not they are insterted into the db
+            // if they are not they are insterted into the db cl686
             String query = "INSERT INTO patients (user_id, date_of_birth, medical_history) VALUES (?, ?, ?)";
             PreparedStatement preparedStatement = connection.prepareStatement(query);
             preparedStatement.setInt(1, userId);
@@ -172,7 +172,7 @@ public class DBManager {
 
 
 
-    // inserts bookings
+    // inserts bookings cl686
     public void addBooking(int userId, int doctorId, Timestamp appointmentDate, String status) {
         try {
             // gets the paitient by using their id
@@ -374,5 +374,26 @@ public class DBManager {
             e.printStackTrace();
         }
         return doctorId;
+    }
+
+     //cl686
+    public void updateVisitDetailsAndPrescription(int bookingId, String visitDetails, String prescription) {
+        String query = "UPDATE bookings SET visit_details = ?, prescription = ? WHERE id = ?";
+
+        try (PreparedStatement stmt = connection.prepareStatement(query)) {
+            stmt.setString(1, visitDetails);
+            stmt.setString(2, prescription);
+            stmt.setInt(3, bookingId);
+            int updated = stmt.executeUpdate();
+
+            if (updated > 0) {
+                System.out.println("Visit details and prescription updated for booking ID: " + bookingId);
+                // you are able to send messages if u would like to.
+            } else {
+                System.out.println("No booking found with ID: " + bookingId);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
     }
 }
