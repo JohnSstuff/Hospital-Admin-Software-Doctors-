@@ -1,7 +1,5 @@
-/*
-* @author js2377 & cl686
-* created a database to store doctor and patient info.
-*/
+-- authors: cl686 and js2377
+-- database setup for the doctors database
 
 CREATE DATABASE doctors_database;
 
@@ -50,8 +48,8 @@ CREATE TABLE bookings (
     doctor_id INT NOT NULL,
     appointment_date DATETIME NOT NULL,
     status ENUM('scheduled', 'completed', 'canceled') DEFAULT 'scheduled',
-    FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
-    FOREIGN KEY (doctor_id) REFERENCES doctors(id) ON DELETE CASCADE
+    FOREIGN KEY (patient_id) REFERENCES patients(patient_id) ON DELETE CASCADE,
+    FOREIGN KEY (doctor_id) REFERENCES doctors(doctor_id) ON DELETE CASCADE
 );
 
 -- Table for Messages (Between Users)
@@ -65,3 +63,18 @@ CREATE TABLE messages (
     FOREIGN KEY (receiver_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+-- Table for receptionists
+CREATE TABLE admin_receptionists (
+	admin_id INT PRIMARY KEY NOT NULL,
+	first_name VARCHAR(255) NOT NULL,
+	surname VARCHAR(255) NOT NULL,
+	phone INT NOT NULL,
+	email VARCHAR(255) NOT NULL
+);
+
+-- TABLE for visit details
+CREATE TABLE visit_details(
+	visit_id INT PRIMARY KEY NOT NULL,
+    booking_ID INT AUTO_INCREMENT,
+    notes TEXT
+);
