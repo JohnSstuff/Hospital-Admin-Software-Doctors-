@@ -14,10 +14,9 @@ public class DoctorPatientsGUI extends JFrame {
     private DBManger dbManager;
     private String doctorId;
 
-    public DoctorPatientsGUI(String dbManager, String doctorId) {
+    public DoctorPatientsGUI(DBManager dbManager, String doctorId) {
      this.dbManager = dbManager;
      this.doctorId = doctorId;
-
      setTitle("View My Patients");
      setSize(800, 600);
      setLayout(new BorderLayout());
@@ -28,13 +27,12 @@ public class DoctorPatientsGUI extends JFrame {
 
      // Table headers
         String[] headers = {"Patient ID", "Full Name", "Date of Birth", "Medical History"};
-
-        List<String[]> data = dbManager.getDoctorPatients(doctorId);
+        List<String[]> data = dbManager.getPatients;
         String[][] tData = data.toArray(new String[0][]);
 
         tModel = new DefaultTableModel(tData, headers);
-        pTable = new JPanel(tModel);
-        JScrollPane scrollPane = new JScrollPane(pTable);
+        table = new JPanel(tModel);
+        JScrollPane scrollPane = new JScrollPane(table);
         add(scrollPane, BorderLayout.CENTER);
 
         JButton backButton = new JButton("Back");
