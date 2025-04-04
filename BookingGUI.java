@@ -61,11 +61,24 @@ public class BookingGUI extends JFrame {
     private JButton searchButton;
     private JTable bookingsTable;
     private DefaultTableModel tableModel;
-
-    public BookingGUI(DBManager dbManager) {
+    //edited to enable authorisation checks pe79 on gui
+    public BookingGUI(DBManager dbManager, String username) {
         this.dbManager = dbManager;
-        initializeGUI();
+
+        AuthorisationManager auth = new AuthorisationManager(dbManager);
+
+        if (!auth.isAuthorised(username, "doctor")) {
+            JOptionPane.showMessageDialog(null,
+                    "Access denied. Only doctors may view this interface.",
+                    "Authorisation Error",
+                    JOptionPane.ERROR_MESSAGE);
+            dispose(); // Close window if not authorised
+            return;
+        }
+
+        initializeGUI(); // continue setting up GUI
     }
+
 
     private void initializeGUI() {
 
