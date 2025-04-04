@@ -4,11 +4,11 @@ import java.awt.*;
 import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-
+//Pe79 Princess Chriscent Eshun
 //Doctors select an admin/receptionist to send a message to.
 // The system verifies if the recipient exists in the database.
 // The message is stored in the database using DBManager.
-//Admins can later view messages using AdminInterface.
+// Admins can later view messages using AdminInterface.
 public class DoctorSendInterface {
     private JFrame frame;
     private JTextField recipientInput;
@@ -17,7 +17,7 @@ public class DoctorSendInterface {
     private DBManager dbManager;
     private String loggedInUsername;
 
-     // Main method to run the interface
+    // Main method to run the interface
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             DBManager dbManager = new DBManager();
@@ -63,6 +63,7 @@ public class DoctorSendInterface {
             }
         });
 
+        // Set the visibility of the frame to true
         frame.setVisible(true);
     }
 
@@ -97,6 +98,7 @@ public class DoctorSendInterface {
 
         if (success) {
             logArea.append("Message successfully sent to " + recipientUsername + ".\n");
+            messageInput.setText(""); // Clear the message field after sending
         } else {
             logArea.append("Error sending message. Please try again.\n");
         }
@@ -104,18 +106,18 @@ public class DoctorSendInterface {
 
     // Get the ID of the logged-in doctor
     private int getLoggedInDoctorId() {
-     int userId = dbManager.getUserIdByUsername(loggedInUsername);
+        int userId = dbManager.getUserIdByUsername(loggedInUsername);
         if (userId == -1) {
-            System.out.println("Error: Doctor not found." + loggedInUsername);
+            System.out.println("Error: Doctor not found. Username: " + loggedInUsername);
             return -1;
         }
-        // Get the doctor ID using the user ID
+
         int doctorId = dbManager.getDoctorIdByUserId(userId);
         if (doctorId == -1) {
-            System.out.println("Error: Doctor ID not found." + userId);
+            System.out.println("Error: Doctor ID not found for User ID: " + userId);
             return -1;
         }
-        return doctorId;
 
+        return doctorId;
     }
 }
