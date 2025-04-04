@@ -375,8 +375,48 @@ public class DBManager {
         }
         return doctorId;
     }
+        //pe79, gets the doctor id by user id
+    /**
+     * Retrieves a Doctor object from the database using a user ID.
+     * Returns null if no matching doctor is found.
+     *
+     * @param userId the user ID of the doctor
+     * @return Doctor object or null
+     */
+    public Doctor getDoctorByUserIdFull(int userId) {
+        Doctor doctor = null;
 
-     //cl686
+        try {
+            String query = "SELECT * FROM doctors WHERE user_id = ?";
+            PreparedStatement preparedStatement = connection.prepareStatement(query);
+            preparedStatement.setInt(1, userId);
+            ResultSet resultSet = preparedStatement.executeQuery();
+
+            if (resultSet.next()) {
+                int doctorId = resultSet.getInt("doctor_id");
+                String firstName = resultSet.getString("first_name");
+                String surname = resultSet.getString("surname");
+                int phoneNo = resultSet.getInt("phone_no");
+                String email = resultSet.getString("email_address");
+                String specialisation = resultSet.getString("specialization");
+                String availability = resultSet.getString("availability");
+
+                doctor = new Doctor(doctorId, userId, firstName, surname, phoneNo, email, specialisation, availability);
+            } else {
+                System.out.println("No doctor found for user_id: " + userId);
+            }
+
+            resultSet.close();
+            preparedStatement.close();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return doctor;
+    }
+
+
+    //cl686
     public void updateVisitDetailsAndPrescription(int bookingId, String visitDetails, String prescription) {
         String query = "UPDATE bookings SET visit_details = ?, prescription = ? WHERE id = ?";
 
