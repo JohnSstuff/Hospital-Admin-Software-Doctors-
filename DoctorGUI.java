@@ -3,94 +3,128 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.util.List;
 
 
 public class DoctorGUI {
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(DoctorGUI::new);
-    }
-
     private JFrame frame;
     private JTextField patientNameInput;
+    private JTextField bookingIdInput;
+    private JTextField doctorIdInput;
     private JTextArea visitDetailsArea;
     private JTextArea prescriptionArea;
     private JLabel saveStatusLabel;
-    private DBManager dbManager;
+    private DBManager dbManager; // Handles database interactions such as user authentication
+    private VisitDetails visitDetails;
 
-    
+
     public DoctorGUI() {
-        dbManager = new DBManager(); // Initialize the database manager
+        try {
+            DBManager dbManager = new DBManager();
+            visitDetails = new VisitDetails(dbManager.getConnection());
+            setupGUI(); // Call the method to set up your GUI components
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
 
-        // Create the main application window
+    }
+
+    private void setupGUI() {
+        // Create the main window
         frame = new JFrame("Doctor Visit System");
-        frame.setSize(600, 400);
+        frame.setSize(700, 500);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLayout(new BorderLayout());
 
-        // Create input panel
+        // Input Panel
         JPanel inputPanel = new JPanel();
-        inputPanel.setLayout(new GridLayout(3, 2));
+        inputPanel.setLayout(new GridLayout(5, 2));
 
         patientNameInput = new JTextField();
+        bookingIdInput = new JTextField();
+        doctorIdInput = new JTextField();
         visitDetailsArea = new JTextArea();
         prescriptionArea = new JTextArea();
+        saveStatusLabel = new JLabel("");
+        saveStatusLabel.setHorizontalAlignment(SwingConstants.CENTER);
 
         inputPanel.add(new JLabel("Patient Name:"));
         inputPanel.add(patientNameInput);
+        inputPanel.add(new JLabel("Booking ID:"));
+        inputPanel.add(bookingIdInput);
+        inputPanel.add(new JLabel("Doctor ID:"));
+        inputPanel.add(doctorIdInput);
         inputPanel.add(new JLabel("Visit Details:"));
         inputPanel.add(new JScrollPane(visitDetailsArea));
         inputPanel.add(new JLabel("Prescription:"));
         inputPanel.add(new JScrollPane(prescriptionArea));
 
-        // Add input panel to frame
         frame.add(inputPanel, BorderLayout.CENTER);
 
-        // Add a save confirmation label (initially invisible)
-        saveStatusLabel = new JLabel("Saved successfully!");
-        saveStatusLabel.setForeground(Color.GREEN);
-        saveStatusLabel.setHorizontalAlignment(SwingConstants.CENTER);
-        saveStatusLabel.setVisible(false);
-        frame.add(saveStatusLabel, BorderLayout.SOUTH);
-
-        // Add confirmation button
-        JButton confirmButton = new JButton("Save and Send Confirmation");
-        frame.add(confirmButton, BorderLayout.NORTH);
-        confirmButton.addActionListener(new ActionListener() {
+        // Save Button
+        JButton saveButton = new JButton("Save and Send Confirmation");
+        saveButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 saveAndSendConfirmation();
             }
         });
 
+        frame.add(saveButton, BorderLayout.NORTH);
+        frame.add(saveStatusLabel, BorderLayout.SOUTH);
+
         frame.setVisible(true);
     }
 
-    /**
-     * Saves data to the database and shows a visual confirmation.
-     */
     private void saveAndSendConfirmation() {
-        String patientName = patientNameInput.getText();
-        String visitDetails = visitDetailsArea.getText();
-        String prescription = prescriptionArea.getText();
+        try {
+            // Collect input data
+            String patientName = patientNameInput.getText();
+            int bookingId = Integer.parseInt(bookingIdInput.getText());
+            int doctorId = Integer.parseInt(doctorIdInput.getText());
+            String visitDate = java.time.LocalDate.now().toString(); // Current date
+            String notes = visitDetailsArea.getText();
+            String prescription = prescriptionArea.getText();
 
-        // Save to database
-        boolean saved = dbManager.saveVisitDetails(patientName, visitDetails, prescription);
+            // Save to the database
+            boolean saved = visitDetails.addVisit(bookingId, 0, doctorId, visitDate, notes, prescription);
 
-        if (saved) {
-            // Show green "Saved successfully" message
-            saveStatusLabel.setText("Saved and nd confirmation sent!");
-            saveStatusLabel.setForeground(Color.GREEN);
-            saveStatusLabel.setVisible(true);
+            if (saved) {
+                // Success status
+                saveStatusLabel.setText("Saved successfully!");
+                saveStatusLabel.setForeground(Color.GREEN);
 
-            // Clear the input fields
-            patientNameInput.setText("");
-            visitDetailsArea.setText("");
-            prescriptionArea.setText("");
-        } else {
-            // Show red "Error saving" message
-            saveStatusLabel.setText("Error saving details!");
+                // Simulated confirmations
+                JOptionPane.showMessageDialog(frame,
+                        "Confirmation sent to patient:\nNotes: " + notes + "\nPrescription: " + prescription,
+                        "Patient Confirmation", JOptionPane.INFORMATION_MESSAGE);
+
+                JOptionPane.showMessageDialog(frame,
+                        "Confirmation sent to doctor:\nPatient: " + patientName + "\nNotes: " + notes +
+                                "\nPrescription: " + prescription,
+                        "Doctor Confirmation", JOptionPane.INFORMATION_MESSAGE);
+
+                // Clear input fields
+                patientNameInput.setText("");
+                bookingIdInput.setText("");
+                doctorIdInput.setText("");
+                visitDetailsArea.setText("");
+                prescriptionArea.setText("");
+            } else {
+                // Error status
+                saveStatusLabel.setText("Error saving details!");
+                saveStatusLabel.setForeground(Color.RED);
+            }
+        } catch (Exception e) {
+            saveStatusLabel.setText("Error: Invalid input!");
             saveStatusLabel.setForeground(Color.RED);
-            saveStatusLabel.setVisible(true);
+            e.printStackTrace();
         }
     }
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(DoctorGUI::new);
+    }
+
 }
